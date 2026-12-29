@@ -293,12 +293,18 @@ export function createKeybindingsHandler(
 			let matches = matchKeybindingPress(event, current)
 
 			if (!matches) {
-				// Modifier keydown events shouldn't break sequences
+				// Modifier key events shouldn't break sequences. Checking the
+			// key name (not only its state) also covers keyup, where the
+			// modifier has already been released and its state is false.
 				// Note: This works because:
 				// - non-modifiers will always return false
 				// - if the current keypress is a modifier then it will return true when we check its state
 				// MDN: https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/getModifierState
-				if (!getModifierState(event, event.key)) {
+				if (
+				!KEYBINDING_MODIFIER_KEYS.includes(event.key) &&
+				event.key !== "AltGraph" &&
+				!getModifierState(event, event.key)
+			) {
 					pending.delete(input)
 				}
 			} else if (rest.length > 0) {
