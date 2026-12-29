@@ -80,6 +80,14 @@ test.describe("tinykeys()", () => {
 		expect(cb).toHaveBeenCalledOnce()
 	})
 
+	test("keyup sequence with a modifier press", async () => {
+		let cb = vi.fn()
+		$tinykeys(window, { "Shift+a b": cb }, { event: "keyup" })
+		// Releasing Shift between the two presses must not break the sequence
+		await userEvent.keyboard("{Shift>}{a}{/Shift}b")
+		expect(cb).toHaveBeenCalledOnce()
+	})
+
 	test.describe("modifiers", () => {
 		test("shift", async () => {
 			let cb = vi.fn()
